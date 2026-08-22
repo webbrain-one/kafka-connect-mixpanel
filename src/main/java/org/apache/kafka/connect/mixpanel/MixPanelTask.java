@@ -18,16 +18,16 @@ import static java.lang.Math.toIntExact;
 public class MixPanelTask extends SourceTask {
 
     private static final String TOPIC_NAME = "topic";
-    private static final String API_KEY = "api_key";
-    private static final String API_SECRET = "api_secret";
+    private static final String BASIC_AUTH_USERNAME = "basic_auth_username";
+    private static final String BASIC_AUTH_PASSWORD = "basic_auth_password";
     private static final String FROM_DATE = "from_date";
     private static final String ENDPOINT = "https://data.mixpanel.com/api/2.0/export/";
     private static final String SERVICE_FIELD = "service";
     private static final String POSITION_FIELD = "position";
 
     private String topic;
-    private String api_key;
-    private String api_secret;
+    private String basic_auth_username;
+    private String basic_auth_password;
     private String from_date;
     private String to_date;
     private String latestDate;
@@ -49,8 +49,8 @@ public class MixPanelTask extends SourceTask {
     @Override
     public void start(Map<String, String> map) {
         topic = map.get(TOPIC_NAME);
-        api_key = map.get(API_KEY);
-        api_secret = map.get(API_SECRET);
+        basic_auth_username = map.get(BASIC_AUTH_USERNAME);
+        basic_auth_password = map.get(BASIC_AUTH_PASSWORD);
         from_date = map.get(FROM_DATE);
         to_date = DateUtils.getCurrentDate();
         latestDate = getStoredDate();
@@ -58,26 +58,6 @@ public class MixPanelTask extends SourceTask {
         executor = Executors.newSingleThreadExecutor();
     }
 
-    /**
-     * Creates the call signature that is required for security reasons by the Mixpanel API. It should be moved to the client.
-     */
-    private  String calculateSig(int expire){
-        ArrayList<String> vals = new ArrayList<>();
-
-        vals.add("api_key=" + this.api_key);
-        vals.add("from_date=" + this.from_date);
-        vals.add("to_date=" + this.to_date);
-        vals.add("expire=" + expire);
-        Collections.sort(vals);
-
-        String conc = "";
-        for(String str : vals){
-          conc += str;
-        }
-
-        conc += this.api_secret;
-        return DigestUtils.md5Hex(conc);
-    }
     /**
      * Polls the task for new data.
      */
@@ -99,10 +79,7 @@ public class MixPanelTask extends SourceTask {
         try {
 
             final ArrayList<SourceRecord> records = new ArrayList<>();
-            int s = toIntExact(new Date().getTime() / 1000 + 3600);
-            String sig = calculateSig(s);
-
-            MixPanelClient client = new MixPanelClient(msgs, done,ENDPOINT, api_key, from_date, to_date, sig, s);
+            MixPanelClient client = new MixPanelClient(msgs, done,ENDPOINT, basic_auth_username, basic_auth_password, from_date, to_date);
             executor.submit(client);
 
             while(msgs.isEmpty()){

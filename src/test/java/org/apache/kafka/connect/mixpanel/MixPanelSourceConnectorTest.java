@@ -26,8 +26,8 @@ public class MixPanelSourceConnectorTest {
 
         sourceProperties = new HashMap<>();
         sourceProperties.put("topic", "mixpanelData");
-        sourceProperties.put("api_key", "key123");
-        sourceProperties.put("api_secret", "secret123");
+        sourceProperties.put("basic_auth_username", "key123");
+        sourceProperties.put("basic_auth_password", "secret123");
         sourceProperties.put("from_date", "2016-03-17");
 
     }
@@ -39,8 +39,8 @@ public class MixPanelSourceConnectorTest {
         List<Map<String, String>> taskConfigs = connector.taskConfigs(1);
         Assert.assertEquals(1, taskConfigs.size());
         Assert.assertEquals("mixpanelData", taskConfigs.get(0).get("topic"));
-        Assert.assertEquals("key123", taskConfigs.get(0).get("api_key"));
-        Assert.assertEquals("secret123", taskConfigs.get(0).get("api_secret"));
+        Assert.assertEquals("key123", taskConfigs.get(0).get("basic_auth_username"));
+        Assert.assertEquals("secret123", taskConfigs.get(0).get("basic_auth_password"));
         Assert.assertEquals("2016-03-17", taskConfigs.get(0).get("from_date"));
         PowerMock.verifyAll();
     }

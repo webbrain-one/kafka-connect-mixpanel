@@ -14,13 +14,13 @@ import java.util.*;
 public class MixPanelConnector extends SourceConnector {
 
     private static final String TOPIC_NAME = "topic";
-    private static final String API_KEY = "api_key";
-    private static final String API_SECRET = "api_secret";
+    private static final String BASIC_AUTH_USERNAME = "basic_auth_username";
+    private static final String BASIC_AUTH_PASSWORD = "basic_auth_password";
     private static final String FROM_DATE = "from_date";
 
     private String topic;
-    private String api_key;
-    private String api_secret;
+    private String basic_auth_username;
+    private String basic_auth_password;
     private String from_date;
 
     @Override
@@ -35,18 +35,18 @@ public class MixPanelConnector extends SourceConnector {
     public void start(Map<String, String> map) {
 
         topic = map.get(TOPIC_NAME);
-        api_key = map.get(API_KEY);
-        api_secret = map.get(API_SECRET);
+        basic_auth_username = map.get(BASIC_AUTH_USERNAME);
+        basic_auth_password = map.get(BASIC_AUTH_PASSWORD);
         from_date = map.get(FROM_DATE);
 
         if (topic == null || topic.isEmpty())
             throw new ConnectException("MixPanelConnector configuration must include 'topic' setting");
         if (topic.contains(","))
             throw new ConnectException("MixPanelConnector should only have a single topic when used as a source.");
-        if(api_key == null || api_key.isEmpty())
-            throw new ConnectException("MixPanelConnector configuration must include 'api key' setting");
-        if(api_secret == null || api_secret.isEmpty())
-            throw new ConnectException("MixPanelConnector configuration must include 'api secret' setting");
+        if(basic_auth_username == null || basic_auth_username.isEmpty())
+            throw new ConnectException("MixPanelConnector configuration must include 'basic auth username' setting");
+        if(basic_auth_password == null || basic_auth_password.isEmpty())
+            throw new ConnectException("MixPanelConnector configuration must include 'basic auth password' setting");
         if( from_date != null && !from_date.isEmpty() && !from_date.matches(DateUtils.dateRegExFormat))
             throw new ConnectException("MixPanelConnector requires dates of format yyyy-mm-dd for the from_date field");
     }
@@ -65,8 +65,8 @@ public class MixPanelConnector extends SourceConnector {
 
             Map<String, String> config = new HashMap<>();
             config.put(TOPIC_NAME, topic);
-            config.put(API_KEY, api_key);
-            config.put(API_SECRET, api_secret);
+            config.put(BASIC_AUTH_USERNAME, basic_auth_username);
+            config.put(BASIC_AUTH_PASSWORD, basic_auth_password);
             config.put(FROM_DATE, from_date);
             configs.add(config);
 

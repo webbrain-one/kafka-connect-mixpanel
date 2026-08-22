@@ -21,30 +21,28 @@ public class MixPanelClient implements Runnable {
     private BlockingQueue queue;
     private AtomicBoolean done;
     private String endpoint;
-    private String api_key;
+    private String username;
+    private String password;
     private String from_date;
     private String to_date;
-    private String sig;
-    private int expire;
 
 
-    public MixPanelClient(BlockingQueue<String> queue, AtomicBoolean done, String endpoint, String api_key, String from_date, String to_date, String sig, int expire){
+    public MixPanelClient(BlockingQueue<String> queue, AtomicBoolean done, String endpoint, String username, String password, String from_date, String to_date){
         this.queue = queue;
         this.done = done;
 
         this.endpoint = endpoint;
-        this.api_key = api_key;
+        this.username = username;
+        this.password = password;
         this.from_date = from_date;
         this.to_date = to_date;
-        this.sig = sig;
-        this.expire = expire;
     }
 
     @Override
     public void run() {
 
-        Future<HttpResponse<String>> future = Unirest.get(endpoint).queryString("api_key", api_key).queryString("from_date", from_date).
-                queryString("to_date", to_date).queryString("expire", String.valueOf(expire)).queryString("sig", sig).asStringAsync(new Callback<String>() {
+        Future<HttpResponse<String>> future = Unirest.get(endpoint).basicAuth(username, password).queryString("from_date", from_date).
+                queryString("to_date", to_date).asStringAsync(new Callback<String>() {
 
             public void failed(UnirestException e) {
                     e.printStackTrace();
